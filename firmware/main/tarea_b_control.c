@@ -1,0 +1,84 @@
+#include "tareas.h"
+#include "comun.h"
+#include "config.h"
+#include "servo.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "driver/gpio.h"
+
+static const char *TAG = "TAREA_B";
+
+void tarea_control(void *arg)
+{
+    estado_valvula_t est = {
+        .comandada_abierta = false, .real_abierta = false,
+        .modo_auto = true, .umbral_spo2 = UMBRAL_SPO2_INICIAL
+    };
+    bool aviso_dado = false;
+    int64_t inicio_diferencia = 0;
+    comando_t cmd;
+    vitales_t v;
+
+    servo_pulso_us(SERVO_US_CERRADA);        // arranca cerrada (seguridad)
+
+    while (1) {
+        bool orden_nueva = false;
+        bool orden_abrir = est.comandada_abierta;
+
+        /* 1) comandos (RPC o teclado), o despertar cada 100 ms */
+        if (xQueueReceive(q_comandos, &cmd, pdMS_TO_TICKS(PERIODO_B_MS)) == pdPASS) {
+            if (cmd.tipo == CMD_AUTO) {
+                est.modo_auto = true;
+                ESP_LOGI(TAG, "modo AUTOMATICO");
+            } else {
+                est.modo_auto = false;
+                orden_abrir = (cmd.tipo == CMD_ABRIR);
+                orden_nueva = true;
+                ESP_LOGI(TAG, "modo MANUAL: %s", orden_abrir ? "ABRIR" : "CERRAR");
+            }
+        }
+
+        /* 2) control automatico con histeresis */
+        if (est.modo_auto && xQueuePeek(mb_vitales, &v, 0) == pdPASS) {
+            if (!est.comandada_abierta && v.spo2 < est.umbral_spo2) {
+                orden_abrir = true;  orden_nueva = true;
+                ESP_LOGW(TAG, "SpO2 %.1f %% < %.0f %% -> ABRE", v.spo2, est.umbral_spo2);
+            } else if (est.comandada_abierta && v.spo2 >= est.umbral_spo2 + HISTERESIS_SPO2) {
+                orden_abrir = false; orden_nueva = true;
+                ESP_LOGI(TAG, "SpO2 %.1f %% >= %.0f %% -> CIERRA",
+                         v.spo2, est.umbral_spo2 + HISTERESIS_SPO2);
+            }
+        }
+
+        /* 3) aplicar la orden al servo (unico lugar que toca el actuador) */
+        if (orden_nueva && orden_abrir != est.comandada_abierta) {
+            est.comandada_abierta = orden_abrir;
+            servo_pulso_us(orden_abrir ? SERVO_US_ABIERTA : SERVO_US_CERRADA);
+            aviso_dado = false;
+        }
+
+        /* 4) retroalimentacion: 0 = palanca presionada = abierta */
+        bool lectura = (gpio_get_level(PIN_SWITCH) == 0);
+        if (lectura != est.real_abierta) {
+            est.real_abierta = lectura;
+            ESP_LOGI(TAG, "estado real: %s", lectura ? "ABIERTA" : "CERRADA");
+        }
+        if (est.comandada_abierta != est.real_abierta) {
+            if (inicio_diferencia == 0) {
+                inicio_diferencia = esp_timer_get_time();          // arranca cronometro
+            } else if (!aviso_dado &&
+                       esp_timer_get_time() - inicio_diferencia > TIEMPO_TRABADA_MS * 1000LL) {
+                ESP_LOGW(TAG, "VALVULA TRABADA: ordenada %s, switch dice %s",
+                         est.comandada_abierta ? "ABIERTA" : "CERRADA",
+                         est.real_abierta ? "ABIERTA" : "CERRADA");
+                aviso_dado = true;
+            }
+        } else {
+            inicio_diferencia = 0;                                 // todo bien
+            aviso_dado = false;
+        }
+
+        /* 5) publicar el estado en el buzon */
+        xQueueOverwrite(mb_actuador, &est);
+    }
+}

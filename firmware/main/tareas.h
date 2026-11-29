@@ -1,0 +1,6 @@
+#pragma once
+/* Menu de tareas: las crea app_main (ver prioridades en config.h) */
+void tarea_muestreo(void *arg);        // A: muestreo, 20 ms
+void tarea_control(void *arg);         // B: control de la valvula
+void tarea_comunicaciones(void *arg);  // C: comunicaciones (Rol B)
+void tarea_consola_prueba(void *arg);  // TEMPORAL: comandos por teclado

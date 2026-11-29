@@ -1,2 +1,7 @@
 idf_component_register(SRCS "telemonitoreo.c"
-                    INCLUDE_DIRS ".")
+                            "servo.c"
+                            "tarea_a_muestreo.c"
+                            "tarea_b_control.c"
+                            "tarea_c_comunic.c"
+                            "consola_prueba.c"
+                       INCLUDE_DIRS ".")

@@ -1,0 +1,38 @@
+#pragma once
+#include "driver/gpio.h"
+
+/* ---------- Pines ---------- */
+#define PIN_TP_TAREA_A     GPIO_NUM_23   // punto de prueba (osciloscopio)
+#define PIN_SERVO          GPIO_NUM_18   // senal PWM del servo
+#define PIN_SWITCH         GPIO_NUM_19   // retroalimentacion de la valvula
+
+/* ---------- Periodos ---------- */
+#define PERIODO_A_MS       20            // muestreo
+#define PERIODO_B_MS       100           // revision de la tarea de control
+
+/* ---------- Prioridades, nucleos y pilas (diagrama FreeRTOS) ---------- */
+#define PRIO_TAREA_A       5
+#define PRIO_TAREA_B       4
+#define PRIO_TAREA_C       2
+#define PRIO_CONSOLA       1
+#define NUCLEO_TIEMPO_REAL 1             // tareas A y B
+#define NUCLEO_RED         0             // tarea C y consola
+#define PILA_TAREA_A       4096
+#define PILA_TAREA_B       3072
+#define PILA_TAREA_C       4096
+#define PILA_CONSOLA       3072
+
+/* ---------- Colas ---------- */
+#define LARGO_COLA_TEL     20
+#define LARGO_COLA_CMD     5
+
+/* ---------- Servo ---------- */
+#define SERVO_US_CERRADA   1000          // 1 ms -> cerrada
+#define SERVO_US_ABIERTA   2000          // 2 ms -> abierta
+#define SERVO_PERIODO_US   20000         // 50 Hz
+#define SERVO_RESOLUCION   16384         // 14 bits
+
+/* ---------- Control de la valvula ---------- */
+#define TIEMPO_TRABADA_MS    1000
+#define UMBRAL_SPO2_INICIAL  90.0f
+#define HISTERESIS_SPO2      2.0f
