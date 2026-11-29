@@ -22,3 +22,9 @@ extern QueueHandle_t q_telemetria;   // cola   A -> C
 extern QueueHandle_t q_comandos;     // cola   C -> B
 extern QueueHandle_t mb_vitales;     // buzon  A -> B, D
 extern QueueHandle_t mb_actuador;    // buzon  B -> C, D
+
+/* ---------- Handles ("control remoto") de las tareas ---------- */
+#include "freertos/task.h"
+extern TaskHandle_t h_tarea_a;
+extern TaskHandle_t h_tarea_b;
+extern TaskHandle_t h_tarea_c;

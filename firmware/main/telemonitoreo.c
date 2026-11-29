@@ -9,11 +9,14 @@
 
 static const char *TAG = "MAIN";
 
-/* Aqui VIVEN las colas (en comun.h solo estan anunciadas con extern) */
+/* Aqui VIVEN las colas y los handles (en comun.h solo estan anunciados) */
 QueueHandle_t q_telemetria;
 QueueHandle_t q_comandos;
 QueueHandle_t mb_vitales;
 QueueHandle_t mb_actuador;
+TaskHandle_t  h_tarea_a = NULL;
+TaskHandle_t  h_tarea_b = NULL;
+TaskHandle_t  h_tarea_c = NULL;
 
 void app_main(void)
 {
@@ -39,11 +42,12 @@ void app_main(void)
         return;
     }
 
-    /* 3) tareas (prioridad, nucleo y pila desde config.h) */
-    xTaskCreatePinnedToCore(tarea_consola_prueba, "consola", PILA_CONSOLA, NULL, PRIO_CONSOLA, NULL, NUCLEO_RED);
-    xTaskCreatePinnedToCore(tarea_comunicaciones, "tarea_C", PILA_TAREA_C, NULL, PRIO_TAREA_C, NULL, NUCLEO_RED);
-    xTaskCreatePinnedToCore(tarea_control,        "tarea_B", PILA_TAREA_B, NULL, PRIO_TAREA_B, NULL, NUCLEO_TIEMPO_REAL);
-    xTaskCreatePinnedToCore(tarea_muestreo,       "tarea_A", PILA_TAREA_A, NULL, PRIO_TAREA_A, NULL, NUCLEO_TIEMPO_REAL);
+    /* 3) tareas: se guardan los handles de A, B y C para la tarea E */
+    xTaskCreatePinnedToCore(tarea_supervisor,     "tarea_E", PILA_TAREA_E, NULL, PRIO_TAREA_E, NULL,       NUCLEO_RED);
+    xTaskCreatePinnedToCore(tarea_consola_prueba, "consola", PILA_CONSOLA, NULL, PRIO_CONSOLA, NULL,       NUCLEO_RED);
+    xTaskCreatePinnedToCore(tarea_comunicaciones, "tarea_C", PILA_TAREA_C, NULL, PRIO_TAREA_C, &h_tarea_c, NUCLEO_RED);
+    xTaskCreatePinnedToCore(tarea_control,        "tarea_B", PILA_TAREA_B, NULL, PRIO_TAREA_B, &h_tarea_b, NUCLEO_TIEMPO_REAL);
+    xTaskCreatePinnedToCore(tarea_muestreo,       "tarea_A", PILA_TAREA_A, NULL, PRIO_TAREA_A, &h_tarea_a, NUCLEO_TIEMPO_REAL);
 
     ESP_LOGI(TAG, "Teclas: 'a' abrir | 'c' cerrar | 'u' volver a automatico");
 }

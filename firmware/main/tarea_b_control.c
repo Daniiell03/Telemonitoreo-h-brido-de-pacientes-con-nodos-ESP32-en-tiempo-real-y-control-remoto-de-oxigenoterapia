@@ -2,6 +2,7 @@
 #include "comun.h"
 #include "config.h"
 #include "servo.h"
+#include "esp_task_wdt.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "driver/gpio.h"
@@ -20,6 +21,7 @@ void tarea_control(void *arg)
     vitales_t v;
 
     servo_pulso_us(SERVO_US_CERRADA);        // arranca cerrada (seguridad)
+    esp_task_wdt_add(NULL);                  // vigilame
 
     while (1) {
         bool orden_nueva = false;
@@ -77,6 +79,8 @@ void tarea_control(void *arg)
             inicio_diferencia = 0;                                 // todo bien
             aviso_dado = false;
         }
+
+        esp_task_wdt_reset();                    // sigo viva
 
         /* 5) publicar el estado en el buzon */
         xQueueOverwrite(mb_actuador, &est);

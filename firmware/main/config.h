@@ -36,3 +36,11 @@
 #define TIEMPO_TRABADA_MS    1000
 #define UMBRAL_SPO2_INICIAL  90.0f
 #define HISTERESIS_SPO2      2.0f
+
+/* ---------- Tarea E (supervisor) ---------- */
+#define PRIO_TAREA_E         1
+#define PILA_TAREA_E         3072
+#define PERIODO_E_MS         1000
+#define REPORTE_E_CADA_S     5          // imprime metricas cada 5 s
+#define META_MARGEN_PILA_PCT 25         // RNF-07
+#define META_HEAP_MIN_B      40000      // RNF-07
