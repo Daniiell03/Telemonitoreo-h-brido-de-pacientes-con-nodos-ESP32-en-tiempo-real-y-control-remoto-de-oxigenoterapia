@@ -44,3 +44,11 @@
 #define REPORTE_E_CADA_S     5          // imprime metricas cada 5 s
 #define META_MARGEN_PILA_PCT 25         // RNF-07
 #define META_HEAP_MIN_B      40000      // RNF-07
+
+/* ---------- DHT22 (temperatura y humedad ambiente) ---------- */
+#define PIN_DHT            GPIO_NUM_4
+#define PERIODO_DHT_MS     2000          // el DHT22 solo da 1 lectura cada 2 s
+
+/* ---------- Tarea Ambiente (DHT22): lenta, lejos de la tarea A ---------- */
+#define PRIO_TAREA_AMB     3
+#define PILA_TAREA_AMB     3072

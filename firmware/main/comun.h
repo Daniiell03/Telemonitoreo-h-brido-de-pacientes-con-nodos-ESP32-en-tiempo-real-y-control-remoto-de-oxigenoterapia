@@ -5,7 +5,7 @@
 #include "freertos/queue.h"
 
 /* ---------- Fichas que viajan entre tareas ---------- */
-typedef struct { float fc, spo2, temp, hum; int64_t tiempo_us; } vitales_t;
+typedef struct { float fc, spo2, temp, hum; bool amb_ok; int64_t tiempo_us; } vitales_t;
 typedef struct { uint32_t ciclo; vitales_t v; } telemetria_t;
 
 typedef enum { CMD_ABRIR, CMD_CERRAR, CMD_AUTO } tipo_comando_t;
@@ -28,3 +28,7 @@ extern QueueHandle_t mb_actuador;    // buzon  B -> C, D
 extern TaskHandle_t h_tarea_a;
 extern TaskHandle_t h_tarea_b;
 extern TaskHandle_t h_tarea_c;
+
+/* ---------- Ambiente (DHT22) ---------- */
+typedef struct { float temp, hum; bool ok; } ambiente_t;
+extern QueueHandle_t mb_ambiente;    // buzon  Ambiente -> A
