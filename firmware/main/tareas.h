@@ -8,3 +8,4 @@ void tarea_supervisor(void *arg);              // E: supervisor
 #include <stdint.h>
 uint32_t tarea_a_periodos_perdidos(void);      // metrica de la tarea A
 void tarea_ambiente(void *arg);                // lee el DHT22 cada 2 s
+void tarea_pantalla(void *arg);                // D: interfaz local (OLED)

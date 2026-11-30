@@ -60,3 +60,8 @@
 #define I2C_TIMEOUT_MS     50
 #define I2C_DIR_OLED       0x3C
 #define I2C_DIR_MAX30102   0x57
+
+/* ---------- Tarea D (pantalla) ---------- */
+#define PRIO_TAREA_D       3
+#define PILA_TAREA_D       4096          // snprintf con decimales gasta pila
+#define PERIODO_D_MS       500

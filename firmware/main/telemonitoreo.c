@@ -58,6 +58,7 @@ void app_main(void)
     xTaskCreatePinnedToCore(tarea_consola_prueba, "consola",  PILA_CONSOLA,   NULL, PRIO_CONSOLA,   NULL,       NUCLEO_RED);
     xTaskCreatePinnedToCore(tarea_comunicaciones, "tarea_C",  PILA_TAREA_C,   NULL, PRIO_TAREA_C,   &h_tarea_c, NUCLEO_RED);
     xTaskCreatePinnedToCore(tarea_ambiente,       "ambiente", PILA_TAREA_AMB, NULL, PRIO_TAREA_AMB, NULL,       NUCLEO_RED);
+    xTaskCreatePinnedToCore(tarea_pantalla,       "tarea_D",  PILA_TAREA_D,   NULL, PRIO_TAREA_D,   NULL,       NUCLEO_TIEMPO_REAL);
     xTaskCreatePinnedToCore(tarea_control,        "tarea_B",  PILA_TAREA_B,   NULL, PRIO_TAREA_B,   &h_tarea_b, NUCLEO_TIEMPO_REAL);
     xTaskCreatePinnedToCore(tarea_muestreo,       "tarea_A",  PILA_TAREA_A,   NULL, PRIO_TAREA_A,   &h_tarea_a, NUCLEO_TIEMPO_REAL);
 
