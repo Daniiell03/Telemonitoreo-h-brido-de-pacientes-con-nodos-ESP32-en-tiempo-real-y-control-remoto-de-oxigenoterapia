@@ -6,22 +6,24 @@
 #include "comun.h"
 #include "tareas.h"
 #include "servo.h"
+#include "i2c_bus.h"
 
 static const char *TAG = "MAIN";
 
-/* Aqui VIVEN las colas, buzones y handles (en comun.h solo estan anunciados) */
-QueueHandle_t q_telemetria;
-QueueHandle_t q_comandos;
-QueueHandle_t mb_vitales;
-QueueHandle_t mb_actuador;
-QueueHandle_t mb_ambiente;
-TaskHandle_t  h_tarea_a = NULL;
-TaskHandle_t  h_tarea_b = NULL;
-TaskHandle_t  h_tarea_c = NULL;
+/* Aqui VIVEN las colas, buzones, mutex y handles (en comun.h solo se anuncian) */
+QueueHandle_t     q_telemetria;
+QueueHandle_t     q_comandos;
+QueueHandle_t     mb_vitales;
+QueueHandle_t     mb_actuador;
+QueueHandle_t     mb_ambiente;
+SemaphoreHandle_t mtx_i2c;
+TaskHandle_t      h_tarea_a = NULL;
+TaskHandle_t      h_tarea_b = NULL;
+TaskHandle_t      h_tarea_c = NULL;
 
 void app_main(void)
 {
-    esp_log_level_set("dht", ESP_LOG_NONE);   // dht_leer() ya avisa los errores
+    esp_log_level_set("dht", ESP_LOG_NONE);
 
     /* 1) hardware */
     gpio_reset_pin(PIN_TP_TAREA_A);
@@ -35,18 +37,23 @@ void app_main(void)
     ESP_ERROR_CHECK(gpio_config(&sw));
     servo_init();
 
-    /* 2) colas y buzones (antes que las tareas) */
+    /* 2) mutex del I2C (con herencia de prioridad) + bus + escaneo */
+    mtx_i2c = xSemaphoreCreateMutex();
+    ESP_ERROR_CHECK(i2c_bus_init());
+    i2c_bus_escanear();
+
+    /* 3) colas y buzones (antes que las tareas) */
     q_telemetria = xQueueCreate(LARGO_COLA_TEL, sizeof(telemetria_t));
     q_comandos   = xQueueCreate(LARGO_COLA_CMD, sizeof(comando_t));
     mb_vitales   = xQueueCreate(1, sizeof(vitales_t));
     mb_actuador  = xQueueCreate(1, sizeof(estado_valvula_t));
     mb_ambiente  = xQueueCreate(1, sizeof(ambiente_t));
-    if (!q_telemetria || !q_comandos || !mb_vitales || !mb_actuador || !mb_ambiente) {
-        ESP_LOGE(TAG, "No se pudieron crear las colas/buzones");
+    if (!q_telemetria || !q_comandos || !mb_vitales || !mb_actuador || !mb_ambiente || !mtx_i2c) {
+        ESP_LOGE(TAG, "No se pudieron crear las colas/buzones/mutex");
         return;
     }
 
-    /* 3) tareas */
+    /* 4) tareas */
     xTaskCreatePinnedToCore(tarea_supervisor,     "tarea_E",  PILA_TAREA_E,   NULL, PRIO_TAREA_E,   NULL,       NUCLEO_RED);
     xTaskCreatePinnedToCore(tarea_consola_prueba, "consola",  PILA_CONSOLA,   NULL, PRIO_CONSOLA,   NULL,       NUCLEO_RED);
     xTaskCreatePinnedToCore(tarea_comunicaciones, "tarea_C",  PILA_TAREA_C,   NULL, PRIO_TAREA_C,   &h_tarea_c, NUCLEO_RED);

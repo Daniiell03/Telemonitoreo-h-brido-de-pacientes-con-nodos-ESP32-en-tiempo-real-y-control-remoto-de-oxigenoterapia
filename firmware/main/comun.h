@@ -32,3 +32,7 @@ extern TaskHandle_t h_tarea_c;
 /* ---------- Ambiente (DHT22) ---------- */
 typedef struct { float temp, hum; bool ok; } ambiente_t;
 extern QueueHandle_t mb_ambiente;    // buzon  Ambiente -> A
+
+/* ---------- Mutex del bus I2C (el "microfono") ---------- */
+#include "freertos/semphr.h"
+extern SemaphoreHandle_t mtx_i2c;

@@ -1,5 +1,6 @@
 idf_component_register(SRCS "telemonitoreo.c"
                             "servo.c"
+                            "i2c_bus.c"
                             "sensor_dht.c"
                             "tarea_a_muestreo.c"
                             "tarea_b_control.c"
