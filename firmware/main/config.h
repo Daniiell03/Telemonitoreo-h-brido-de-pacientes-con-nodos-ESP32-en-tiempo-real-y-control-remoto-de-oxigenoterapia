@@ -65,3 +65,9 @@
 #define PRIO_TAREA_D       3
 #define PILA_TAREA_D       4096          // snprintf con decimales gasta pila
 #define PERIODO_D_MS       500
+
+/* ---------- MAX30102 y algoritmo de pulso ---------- */
+#define PULSO_MS_MUESTRA   10            // 100 muestras por segundo
+#define UMBRAL_DEDO_IR     50000         // por debajo: no hay dedo
+#define PULSO_MIN_MS       300           // 200 lpm maximo
+#define PULSO_MAX_MS       1500          // 40 lpm minimo

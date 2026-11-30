@@ -41,7 +41,7 @@ void tarea_control(void *arg)
         }
 
         /* 2) control automatico con histeresis */
-        if (est.modo_auto && xQueuePeek(mb_vitales, &v, 0) == pdPASS) {
+        if (est.modo_auto && xQueuePeek(mb_vitales, &v, 0) == pdPASS && v.pulso_ok) {
             if (!est.comandada_abierta && v.spo2 < est.umbral_spo2) {
                 orden_abrir = true;  orden_nueva = true;
                 ESP_LOGW(TAG, "SpO2 %.1f %% < %.0f %% -> ABRE", v.spo2, est.umbral_spo2);

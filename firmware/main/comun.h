@@ -5,7 +5,7 @@
 #include "freertos/queue.h"
 
 /* ---------- Fichas que viajan entre tareas ---------- */
-typedef struct { float fc, spo2, temp, hum; bool amb_ok; int64_t tiempo_us; } vitales_t;
+typedef struct { float fc, spo2, temp, hum; bool amb_ok, pulso_ok, pulso_sim; int64_t tiempo_us; } vitales_t;
 typedef struct { uint32_t ciclo; vitales_t v; } telemetria_t;
 
 typedef enum { CMD_ABRIR, CMD_CERRAR, CMD_AUTO } tipo_comando_t;

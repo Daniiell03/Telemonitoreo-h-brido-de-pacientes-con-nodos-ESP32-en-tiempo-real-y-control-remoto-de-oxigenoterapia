@@ -31,7 +31,9 @@ void tarea_pantalla(void *arg)
         xQueuePeek(mb_actuador, &est, 0);
 
         /* DECIDIR: llenar las plantillas */
-        snprintf(l[0], sizeof(l[0]), "FC %3.0f  SpO2 %4.1f%%", v.fc, v.spo2);
+        if (!v.pulso_ok)       snprintf(l[0], sizeof(l[0]), "FC --  SpO2 --.-%% !");
+        else if (v.pulso_sim) snprintf(l[0], sizeof(l[0]), "FC %3.0f SpO2 %4.1f%%*", v.fc, v.spo2);
+        else                  snprintf(l[0], sizeof(l[0]), "FC %3.0f  SpO2 %4.1f%%", v.fc, v.spo2);
         if (v.amb_ok) {
             snprintf(l[1], sizeof(l[1]), "T %4.1fC  H %3.0f%%", v.temp, v.hum);
         } else {
