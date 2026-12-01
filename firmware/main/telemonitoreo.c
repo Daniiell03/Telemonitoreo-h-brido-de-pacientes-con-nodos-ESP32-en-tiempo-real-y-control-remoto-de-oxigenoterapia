@@ -21,6 +21,24 @@ TaskHandle_t      h_tarea_a = NULL;
 TaskHandle_t      h_tarea_b = NULL;
 TaskHandle_t      h_tarea_c = NULL;
 
+/* El bus I2C se crea desde el nucleo 1: su interrupcion vive junto a la
+   tarea A y ya no la bloquea el DHT22 (que apaga interrupciones en el nucleo 0) */
+static void tarea_init_i2c(void *arg)
+{
+    ESP_ERROR_CHECK(i2c_bus_init());
+    ESP_LOGI("MAIN", "bus I2C creado en el nucleo %d", xPortGetCoreID());
+    i2c_bus_escanear();
+    xTaskNotifyGive((TaskHandle_t)arg);   // avisa a app_main: bus listo
+    vTaskDelete(NULL);                    // esta tarea ya no hace falta
+}
+
+static void i2c_iniciar_en_nucleo1(void)
+{
+    xTaskCreatePinnedToCore(tarea_init_i2c, "init_i2c", 4096,
+                            xTaskGetCurrentTaskHandle(), 10, NULL, NUCLEO_TIEMPO_REAL);
+    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);   // espera a que el bus quede listo
+}
+
 void app_main(void)
 {
     esp_log_level_set("dht", ESP_LOG_NONE);
@@ -39,8 +57,8 @@ void app_main(void)
 
     /* 2) mutex del I2C (con herencia de prioridad) + bus + escaneo */
     mtx_i2c = xSemaphoreCreateMutex();
-    ESP_ERROR_CHECK(i2c_bus_init());
-    i2c_bus_escanear();
+    i2c_iniciar_en_nucleo1();
+    
 
     /* 3) colas y buzones (antes que las tareas) */
     q_telemetria = xQueueCreate(LARGO_COLA_TEL, sizeof(telemetria_t));

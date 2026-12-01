@@ -56,7 +56,7 @@
 /* ---------- Bus I2C (MAX30102 + OLED) ---------- */
 #define PIN_I2C_SDA        GPIO_NUM_21
 #define PIN_I2C_SCL        GPIO_NUM_22
-#define I2C_FREQ_HZ        100000        // 400 kHz
+#define I2C_FREQ_HZ        400000        // 400 kHz
 #define I2C_TIMEOUT_MS     50
 #define I2C_DIR_OLED       0x3C
 #define I2C_DIR_MAX30102   0x57
