@@ -7,3 +7,4 @@ dependencies.lock
 # Credenciales locales
 *.secret
 secrets.h
+sdkconfig.respaldo
