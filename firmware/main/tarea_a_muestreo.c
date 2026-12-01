@@ -3,6 +3,7 @@
 #include "config.h"
 #include "sensor_max30102.h"
 #include "pulso.h"
+#include "emulado.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_task_wdt.h"
@@ -20,7 +21,7 @@ uint32_t tarea_a_periodos_perdidos(void)
     return periodos_perdidos;
 }
 
-/* SIMULADO: se usa solo si el MAX30102 no responde */
+/* SIMULADO: solo si el nodo es real y el MAX30102 no responde */
 static void fc_spo2_simulados(uint32_t ciclos, float *fc, float *spo2)
 {
     float t = (ciclos / CICLOS_POR_SEGUNDO) % 60;
@@ -31,11 +32,16 @@ static void fc_spo2_simulados(uint32_t ciclos, float *fc, float *spo2)
 
 void tarea_muestreo(void *arg)
 {
-    /* PREPARAR: encender el MAX30102 (con el microfono) */
-    xSemaphoreTake(mtx_i2c, portMAX_DELAY);
-    max30102_init();
-    xSemaphoreGive(mtx_i2c);
-    bool usar_sensor = max30102_presente();
+    /* PREPARAR: segun el tipo de nodo */
+    bool usar_sensor = false;
+    if (NODO_EMULADO) {
+        emulado_init();
+    } else {
+        xSemaphoreTake(mtx_i2c, portMAX_DELAY);
+        max30102_init();
+        xSemaphoreGive(mtx_i2c);
+        usar_sensor = max30102_presente();
+    }
 
     TickType_t ultimo_despertar = xTaskGetTickCount();
     uint32_t ciclos = 0;
@@ -51,30 +57,35 @@ void tarea_muestreo(void *arg)
         gpio_set_level(PIN_TP_TAREA_A, nivel);
         ciclos++;
 
-        /* cada 20 ms: recoger las muestras nuevas del FIFO (~2) */
-        if (usar_sensor) {
-            xSemaphoreTake(mtx_i2c, portMAX_DELAY);         // pedir el microfono
+        /* cada 20 ms: recoger muestras de pulso */
+        if (NODO_EMULADO) {
+            emulado_muestrear_pulso();                      // ADC, sin bus I2C
+        } else if (usar_sensor) {
+            xSemaphoreTake(mtx_i2c, portMAX_DELAY);
             int n = max30102_leer_fifo(rojo, ir, MAX_MUESTRAS);
-            xSemaphoreGive(mtx_i2c);                        // devolverlo
-            for (int i = 0; i < n; i++) {
-                pulso_agregar(rojo[i], ir[i]);              // algoritmo (sin bus)
-            }
+            xSemaphoreGive(mtx_i2c);
+            for (int i = 0; i < n; i++) pulso_agregar(rojo[i], ir[i]);
         }
 
         /* cada 1 s: armar los vitales */
         if (ciclos % CICLOS_POR_SEGUNDO == 0) {
-            xQueuePeek(mb_ambiente, &amb, 0);
-            vitales_t v = { .temp = amb.temp, .hum = amb.hum, .amb_ok = amb.ok,
-                            .tiempo_us = esp_timer_get_time() };
+            vitales_t v = { .tiempo_us = esp_timer_get_time() };
 
-            if (usar_sensor) {
+            if (NODO_EMULADO) {
+                v.pulso_ok  = emulado_resultado(&v.fc, &v.spo2, &v.temp);
                 v.pulso_sim = false;
-                v.pulso_ok  = pulso_resultado(&v.fc, &v.spo2);
-                if (!v.pulso_ok) { v.fc = 0; v.spo2 = 0; }  // sin dedo o aun calculando
+                v.hum = 0;  v.amb_ok = true;                // temperatura del potenciometro
             } else {
-                fc_spo2_simulados(ciclos, &v.fc, &v.spo2);
-                v.pulso_ok  = true;
-                v.pulso_sim = true;
+                xQueuePeek(mb_ambiente, &amb, 0);
+                v.temp = amb.temp;  v.hum = amb.hum;  v.amb_ok = amb.ok;
+                if (usar_sensor) {
+                    v.pulso_sim = false;
+                    v.pulso_ok  = pulso_resultado(&v.fc, &v.spo2);
+                    if (!v.pulso_ok) { v.fc = 0; v.spo2 = 0; }
+                } else {
+                    fc_spo2_simulados(ciclos, &v.fc, &v.spo2);
+                    v.pulso_ok = true;  v.pulso_sim = true;
+                }
             }
 
             xQueueOverwrite(mb_vitales, &v);

@@ -8,3 +8,4 @@ dependencies.lock
 *.secret
 secrets.h
 sdkconfig.respaldo
+firmware/main/credenciales.h

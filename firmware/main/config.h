@@ -71,3 +71,12 @@
 #define UMBRAL_DEDO_IR     50000         // por debajo: no hay dedo
 #define PULSO_MIN_MS       300           // 200 lpm maximo
 #define PULSO_MAX_MS       1500          // 40 lpm minimo
+
+/* ---------- Tipo de nodo ---------- */
+#define NODO_EMULADO       0             // 0 = nodo 1 (sensores reales) | 1 = nodo 2 (generador + potenciometros)
+
+/* ---------- ADC1 del nodo emulado ---------- */
+#define ADC_CANAL_PULSO    ADC_CHANNEL_6 // GPIO34: generador de senal
+#define ADC_CANAL_SPO2     ADC_CHANNEL_7 // GPIO35: potenciometro de SpO2
+#define ADC_CANAL_TEMP     ADC_CHANNEL_4 // GPIO32: potenciometro de temperatura
+#define ADC_MV_MAX         2450          // rango util con atenuacion de 12 dB

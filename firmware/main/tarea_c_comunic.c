@@ -20,7 +20,7 @@ void tarea_comunicaciones(void *arg)
                 snprintf(pulso, sizeof(pulso), "FC %.0f | SpO2 %.1f%s",
                          tel.v.fc, tel.v.spo2, tel.v.pulso_sim ? " [sim]" : "");
             } else {
-                snprintf(pulso, sizeof(pulso), "FC -- | SpO2 -- (sin dedo)");
+                snprintf(pulso, sizeof(pulso), "FC -- | SpO2 -- (sin pulso valido)");
             }
             if (tel.v.amb_ok) {
                 snprintf(amb, sizeof(amb), "T %.1f | H %.0f", tel.v.temp, tel.v.hum);
