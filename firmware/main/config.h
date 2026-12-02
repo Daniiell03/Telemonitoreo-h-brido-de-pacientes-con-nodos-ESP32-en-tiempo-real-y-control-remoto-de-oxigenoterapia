@@ -1,6 +1,15 @@
 #pragma once
 #include "driver/gpio.h"
 
+/* En firmware/main/config.h, cambia la línea de PILA_TAREA_C: */
+#define PILA_TAREA_C       6144
+
+/* Y agrega al final de firmware/main/config.h: */
+/* ---------- Red, MQTT y Buffer Offline (Tarea C - Rol B) ---------- */
+#define CAPACIDAD_RB_OFFLINE    300      // 300 muestras = 5 min a 1 Hz (RF-11)
+#define DRENADO_LOTE_MAX        10       // muestras offline reenviadas por ciclo
+#define WIFI_MAX_REINTENTOS_AP  3        // intentos antes de alternar a red de respaldo
+
 /* ---------- Pines ---------- */
 #define PIN_TP_TAREA_A     GPIO_NUM_23   // punto de prueba (osciloscopio)
 #define PIN_SERVO          GPIO_NUM_18   // senal PWM del servo
@@ -73,12 +82,12 @@
 #define PULSO_MAX_MS       1500          // 40 lpm minimo
 
 /* ---------- Tipo de nodo ---------- */
-#define NODO_EMULADO       0             // 0 = nodo 1 (sensores reales) | 1 = nodo 2 (generador + potenciometros)
+#define NODO_EMULADO       1            // 0 = nodo 1 (sensores reales) | 1 = nodo 2 (generador + potenciometros)
 
 /* ---------- ADC1 del nodo emulado ---------- */
 #define ADC_CANAL_PULSO    ADC_CHANNEL_6 // GPIO34: generador de senal
 #define ADC_CANAL_SPO2     ADC_CHANNEL_7 // GPIO35: potenciometro de SpO2
-#define ADC_CANAL_TEMP     ADC_CHANNEL_4 // GPIO32: potenciometro de temperatura
+#define ADC_CANAL_TEMP     ADC_CHANNEL_0 // GPIO36: potenciometro de temperatura
 #define ADC_MV_MAX         2450          // rango util con atenuacion de 12 dB
 
 /* Retardo de control: la SpO2 debe sostenerse este tiempo antes de mover la valvula */

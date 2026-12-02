@@ -33,6 +33,14 @@ void tarea_control(void *arg)
             if (cmd.tipo == CMD_AUTO) {
                 est.modo_auto = true;
                 ESP_LOGI(TAG, "modo AUTOMATICO");
+            } else if (cmd.tipo == CMD_UMBRAL) {
+                if (cmd.valor >= 80.0f && cmd.valor <= 100.0f) {
+                    est.umbral_spo2 = cmd.valor;
+                    est.modo_auto   = true;   // al fijar umbral por RPC, asegura control auto
+                    ESP_LOGI(TAG, "nuevo umbral SpO2 por RPC: %.0f %% (modo AUTO)", est.umbral_spo2);
+                } else {
+                    ESP_LOGW(TAG, "umbral SpO2 fuera de rango (%.1f %%)", cmd.valor);
+                }
             } else {
                 est.modo_auto = false;
                 orden_abrir = (cmd.tipo == CMD_ABRIR);

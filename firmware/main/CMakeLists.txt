@@ -13,4 +13,7 @@ idf_component_register(SRCS "telemonitoreo.c"
                             "tarea_e_supervisor.c"
                             "tarea_ambiente.c"
                             "consola_prueba.c"
-                       INCLUDE_DIRS ".")
+                       INCLUDE_DIRS "."
+                       PRIV_REQUIRES esp_wifi mqtt nvs_flash esp_netif esp_event
+                                     esp_adc esp_driver_gpio esp_driver_ledc
+                                     esp_driver_i2c esp_timer)
