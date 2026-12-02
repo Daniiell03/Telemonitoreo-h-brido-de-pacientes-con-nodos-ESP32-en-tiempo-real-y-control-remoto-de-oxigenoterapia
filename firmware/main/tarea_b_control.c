@@ -17,6 +17,7 @@ void tarea_control(void *arg)
     };
     bool aviso_dado = false;
     int64_t inicio_diferencia = 0;
+    int64_t inicio_cambio = 0;               // cronometro del retardo de control
     comando_t cmd;
     vitales_t v;
 
@@ -40,16 +41,30 @@ void tarea_control(void *arg)
             }
         }
 
-        /* 2) control automatico con histeresis */
+        /* 2) control automatico: histeresis + retardo (la condicion debe sostenerse) */
         if (est.modo_auto && xQueuePeek(mb_vitales, &v, 0) == pdPASS && v.pulso_ok) {
-            if (!est.comandada_abierta && v.spo2 < est.umbral_spo2) {
-                orden_abrir = true;  orden_nueva = true;
-                ESP_LOGW(TAG, "SpO2 %.1f %% < %.0f %% -> ABRE", v.spo2, est.umbral_spo2);
-            } else if (est.comandada_abierta && v.spo2 >= est.umbral_spo2 + HISTERESIS_SPO2) {
-                orden_abrir = false; orden_nueva = true;
-                ESP_LOGI(TAG, "SpO2 %.1f %% >= %.0f %% -> CIERRA",
-                         v.spo2, est.umbral_spo2 + HISTERESIS_SPO2);
+            bool pide_abrir  = !est.comandada_abierta && v.spo2 < est.umbral_spo2;
+            bool pide_cerrar =  est.comandada_abierta && v.spo2 >= est.umbral_spo2 + HISTERESIS_SPO2;
+
+            if (pide_abrir || pide_cerrar) {
+                int64_t ahora = esp_timer_get_time();
+                if (inicio_cambio == 0) {
+                    inicio_cambio = ahora;                               // arranca el cronometro
+                } else if (ahora - inicio_cambio >= RETARDO_CONTROL_MS * 1000LL) {
+                    orden_abrir = pide_abrir;  orden_nueva = true;       // se sostuvo: actuar
+                    inicio_cambio = 0;
+                    if (pide_abrir)
+                        ESP_LOGW(TAG, "SpO2 %.1f %% < %.0f %% por %d s -> ABRE",
+                                 v.spo2, est.umbral_spo2, RETARDO_CONTROL_MS / 1000);
+                    else
+                        ESP_LOGI(TAG, "SpO2 %.1f %% >= %.0f %% por %d s -> CIERRA",
+                                 v.spo2, est.umbral_spo2 + HISTERESIS_SPO2, RETARDO_CONTROL_MS / 1000);
+                }
+            } else {
+                inicio_cambio = 0;                                       // la racha se corto
             }
+        } else {
+            inicio_cambio = 0;                     // manual o sin pulso valido: no cuenta
         }
 
         /* 3) aplicar la orden al servo (unico lugar que toca el actuador) */

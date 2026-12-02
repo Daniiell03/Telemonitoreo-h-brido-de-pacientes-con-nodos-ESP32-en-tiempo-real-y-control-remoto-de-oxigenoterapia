@@ -80,3 +80,6 @@
 #define ADC_CANAL_SPO2     ADC_CHANNEL_7 // GPIO35: potenciometro de SpO2
 #define ADC_CANAL_TEMP     ADC_CHANNEL_4 // GPIO32: potenciometro de temperatura
 #define ADC_MV_MAX         2450          // rango util con atenuacion de 12 dB
+
+/* Retardo de control: la SpO2 debe sostenerse este tiempo antes de mover la valvula */
+#define RETARDO_CONTROL_MS 3000
