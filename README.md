@@ -200,6 +200,11 @@ Salir del monitor: `Ctrl + ]`.
 |---|---|---|
 | 26/11/2026 | Instalación de ESP-IDF v5.5 y prueba `hello_world` en ESP32 | — |
 | 27/11/2026 | Material de diseño E1: ODS, requerimientos, diagramas SysML, FreeRTOS y maqueta del dashboard | `docs/` |
+| 28/11/2026 | Firmware base FreeRTOS: tareas A (muestreo cada 20 ms), B (control con histéresis), E (supervisor), colas y buzones, servo y switch | `firmware/main/` |
+| 29/11/2026 | Tarea D (OLED SSD1306 con mutex I2C), DHT22 en tarea propia (núcleo 0), driver MAX30102 y algoritmo de FC/SpO₂ | `oled.c`, `sensor_max30102.c`, `pulso.c` |
+| 30/11/2026 | Validación de plausibilidad del nodo emulado (ADC1); CPU a 240 MHz y flash de 4 MB | `emulado.c`, `sdkconfig.defaults` |
+| 01/12/2026 | Nodo 1 con hardware real: pull-ups I2C externas (1.2 kΩ/2.2 kΩ), bus I2C creado en el núcleo 1, driver DHT22 propio con sección crítica de ~4 ms (0 periodos perdidos), filtro de saltos de FC y retardo de control de 3 s | `telemonitoreo.c`, `sensor_dht.c`, `pulso.c`, `tarea_b_control.c` |
+| 02/12/2026 | Retroalimentación de la válvula con switch verificada ("válvula trabada"); jitter de la tarea A medido en osciloscopio: 25.0007 Hz, 1.4 ms pico a pico, 0 periodos perdidos | Fotos del osciloscopio |
 
 ### Saúl Quesada — Rol B
 
