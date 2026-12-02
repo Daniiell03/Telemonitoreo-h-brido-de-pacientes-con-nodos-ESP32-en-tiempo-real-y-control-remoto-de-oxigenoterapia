@@ -1,7 +1,0 @@
-{
-    "idf.currentProject": "${workspaceFolder}/firmware",
-    "cmake.configureOnOpen": false,
-    "cmake.showOptionsMovedNotification": false,
-    "cmake.sourceDirectory": "C:/Users/Fabian/Downloads/Telemonitoreo-h-brido-de-pacientes-con-nodos-ESP32-en-tiempo-real-y-control-remoto-de-oxigenoterapia/firmware",
-    "idf.currentSetup": "C:\\esp\\v5.5.6\\esp-idf"
-}

@@ -9,3 +9,4 @@ dependencies.lock
 secrets.h
 sdkconfig.respaldo
 firmware/main/credenciales.h
+.vscode/

@@ -16,7 +16,7 @@ Sistema IoT *Edge-to-Cloud* para el telemonitoreo de signos vitales (frecuencia 
 
 El enfoque es **híbrido**:
 
-- **Nodo 1 — Paciente real:** sensores físicos sobre una persona (MAX30102 y MLX90614).
+- **Nodo 1 — Paciente real:** sensores físicos sobre una persona (MAX30102 y DHT22).
 - **Nodo 2 — Paciente emulado:** señales generadas en laboratorio (generador de señal y potenciómetros), lo que permite provocar de forma reproducible eventos críticos como desaturación de SpO₂, taquicardia o fiebre.
 
 ### Alineación con los ODS
@@ -32,7 +32,7 @@ El enfoque es **híbrido**:
 ```
  ┌──────────────── Nodo 1: Paciente real ────────────────┐
  │ MAX30102 (FC, SpO₂) ─┐                                │
- │ MLX90614 (Temp)  ────┼── I2C (mtx_i2c) ── ESP32 ──────┼──┐
+ │ DHT22 (T, GPIO4) ────┼── I2C (mtx_i2c) ── ESP32 ──────┼──┐
  │ OLED SSD1306  ───────┘           │                    │  │
  │ Servo SG90 + final de carrera (válvula O₂)            │  │
  └───────────────────────────────────────────────────────┘  │   Wi-Fi / MQTT
@@ -73,6 +73,7 @@ Alarma crítica en ThingsBoard cuando **SpO₂ < 90 %**, **temperatura > 38 °C*
 | **A — Muestreo** | 5 (alta) | 1 | Lectura periódica determinista de sensores (I2C o ADC1) y procesamiento local; envía a `q_telemetria` |
 | **B — Control** | 4 | 1 | Evalúa umbrales y comandos de `q_comandos`; acciona el servo y lee la retroalimentación del final de carrera |
 | **D — Interfaz local** | 3 | 1 | Muestra signos vitales y estado de la válvula en la OLED (log serie en el nodo 2) |
+| **Ambiente** | 3 | 0 | Lee el DHT22 cada 2 s y publica en `mb_ambiente` (driver propio con sección crítica de ~4 ms) |
 | **C — Comunicaciones** | 2 | 0 | Wi-Fi, MQTT, reconexión asíncrona y buffer de telemetría durante desconexiones |
 | **E — Supervisor** | 1 (baja) | 0 | Watchdog, memoria libre y pilas (`uxTaskGetStackHighWaterMark`); métricas para el artículo |
 
@@ -81,7 +82,7 @@ Alarma crítica en ThingsBoard cuando **SpO₂ < 90 %**, **temperatura > 38 °C*
 - `q_telemetria`: cola A → C con la telemetría procesada.
 - `q_comandos`: cola C → B con los comandos RPC.
 - `mb_vitales` y `mb_actuador`: buzones (colas de longitud 1) con el dato más reciente para B, C y D.
-- `mtx_i2c`: mutex que protege el bus I2C compartido por MAX30102, MLX90614 y OLED (con herencia de prioridad).
+- `mtx_i2c`: mutex que protege el bus I2C compartido por MAX30102 y OLED (con herencia de prioridad). El bus se crea desde el núcleo 1 para que su interrupción conviva con la tarea A.
 - `eg_red`: event group con los bits `WIFI_OK` y `MQTT_OK` para la reconexión asíncrona.
 
 El detalle completo está en [`docs/diagramas/freertos.svg`](docs/diagramas/freertos.svg).
@@ -95,7 +96,7 @@ El detalle completo está en [`docs/diagramas/freertos.svg`](docs/diagramas/free
 ### Rol A — Edge y FreeRTOS · *Daniel Chavarría*
 
 - Tareas **A** (muestreo), **B** (control), **D** (interfaz local) y **E** (supervisor).
-- Drivers: bus I2C con mutex, MAX30102, MLX90614, OLED, servo y final de carrera.
+- Drivers: bus I2C con mutex, MAX30102, DHT22 (driver propio), OLED, servo y switch de retroalimentación.
 - Montaje y pruebas del **Nodo 1 (paciente real)**.
 - Diagramas SysML **BDD** e **IBD** y diagrama de arquitectura de FreeRTOS.
 - Medición de tiempos de ejecución y periodicidad de la tarea A.
@@ -124,12 +125,12 @@ El detalle completo está en [`docs/diagramas/freertos.svg`](docs/diagramas/free
 |---|---|---|
 | ESP32 DevKit (ESP-WROOM-32, Xtensa LX6 doble núcleo) | 2 | 1 y 2 |
 | Sensor MAX30102 (FC y SpO₂) | 1 | 1 |
-| Sensor MLX90614 (temperatura IR) | 1 | 1 |
-| Pantalla OLED SSD1306 0.96" I2C | 1–2 | 1 (opcional en 2) |
+| Sensor DHT22 (temperatura y humedad) | 1 | 1 |
+| Pantalla OLED SSD1306 0.91" 128×32 I2C | 1–2 | 1 (opcional en 2) |
 | Servo SG90 | 2 | 1 y 2 |
-| Final de carrera (microswitch) | 2 | 1 y 2 |
+| Switch de retroalimentación (final de carrera o SPDT) | 2 | 1 y 2 |
 | Potenciómetro 10 kΩ | 2 | 2 |
-| Resistencias 1 kΩ, protoboards, cables | — | 1 y 2 |
+| Resistencias (pull-ups I2C de 1.2 kΩ y 2.2 kΩ, 3.3 kΩ), capacitores de desacople, protoboards y cables | — | 1 y 2 |
 | Generador de señal (laboratorio) | 1 | 2 |
 
 > Las señales emuladas se conectan al **ADC1 (GPIO32–39)**, ya que el ADC2 no está disponible con el Wi-Fi activo. Con atenuación de 12 dB el rango útil es de ~0.15 a 2.45 V: el generador usa offset de 1.3 V y amplitud pico ≤ 1.0 V, y cada potenciómetro lleva una resistencia de 3.3 kΩ en serie hacia 3.3 V. Ver [`docs/diagramas/ibd_nodo_emulado.svg`](docs/diagramas/ibd_nodo_emulado.svg).
