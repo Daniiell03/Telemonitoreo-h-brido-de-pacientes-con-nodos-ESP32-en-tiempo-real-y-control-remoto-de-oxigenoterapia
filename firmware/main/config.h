@@ -1,10 +1,7 @@
 #pragma once
 #include "driver/gpio.h"
 
-/* En firmware/main/config.h, cambia la línea de PILA_TAREA_C: */
-#define PILA_TAREA_C       6144
 
-/* Y agrega al final de firmware/main/config.h: */
 /* ---------- Red, MQTT y Buffer Offline (Tarea C - Rol B) ---------- */
 #define CAPACIDAD_RB_OFFLINE    300      // 300 muestras = 5 min a 1 Hz (RF-11)
 #define DRENADO_LOTE_MAX        10       // muestras offline reenviadas por ciclo
@@ -28,7 +25,7 @@
 #define NUCLEO_RED         0             // tarea C y consola
 #define PILA_TAREA_A       4096
 #define PILA_TAREA_B       3072
-#define PILA_TAREA_C       4096
+#define PILA_TAREA_C       6144
 #define PILA_CONSOLA       3072
 
 /* ---------- Colas ---------- */
@@ -82,7 +79,7 @@
 #define PULSO_MAX_MS       1500          // 40 lpm minimo
 
 /* ---------- Tipo de nodo ---------- */
-#define NODO_EMULADO       1            // 0 = nodo 1 (sensores reales) | 1 = nodo 2 (generador + potenciometros)
+#define NODO_EMULADO       0            // 0 = nodo 1 (sensores reales) | 1 = nodo 2 (generador + potenciometros)
 
 /* ---------- ADC1 del nodo emulado ---------- */
 #define ADC_CANAL_PULSO    ADC_CHANNEL_6 // GPIO34: generador de senal

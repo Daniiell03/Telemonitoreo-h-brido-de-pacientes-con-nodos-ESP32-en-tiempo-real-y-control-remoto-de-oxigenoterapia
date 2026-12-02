@@ -1,0 +1,255 @@
+{
+  "ruleChain": {
+    "name": "Telemonitoreo Reglas Alarmas",
+    "type": "CORE",
+    "firstRuleNodeId": null,
+    "root": false,
+    "debugMode": false,
+    "configuration": null,
+    "additionalInfo": {
+      "description": "Cadena de reglas RF-09: Alarmas de SpO2 (<90% CRITICA), FC (<50 o >120 MAYOR) y Temp (>38C MAYOR)"
+    }
+  },
+  "metadata": {
+    "version": 2,
+    "firstNodeIndex": 0,
+    "nodes": [
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Filtro SpO2 < 90%",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "jsScript": "return typeof msg.spo2 !== 'undefined' && msg.spo2 > 0 && msg.spo2 < 90;"
+        },
+        "additionalInfo": {
+          "description": "Verifica si SpO2 es valida (>0) y menor a 90%",
+          "layoutX": 280,
+          "layoutY": 110
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Crear Alarma SpO2 Baja",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmType": "SpO2 Baja (< 90%)",
+          "alarmDetailsBuildJs": "var details = {}; if (metadata.prevAlarmDetails) { details = JSON.parse(metadata.prevAlarmDetails); } return details;",
+          "alarmDetailsBuildTbel": "var details = {}; if (metadata.prevAlarmDetails != null) { details = JSON.parse(metadata.prevAlarmDetails); } details.spo2 = msg.spo2; return details;",
+          "severity": "CRITICAL",
+          "propagate": false,
+          "propagateToOwner": false,
+          "propagateToTenant": false,
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": true,
+          "dynamicSeverity": false
+        },
+        "additionalInfo": {
+          "description": "Crea alarma CRITICA por desaturacion",
+          "layoutX": 580,
+          "layoutY": 70
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Limpiar Alarma SpO2",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmType": "SpO2 Baja (< 90%)",
+          "alarmDetailsBuildJs": "var details = {}; if (metadata.prevAlarmDetails) { details = JSON.parse(metadata.prevAlarmDetails); } return details;",
+          "alarmDetailsBuildTbel": "var details = {}; if (metadata.prevAlarmDetails != null) { details = JSON.parse(metadata.prevAlarmDetails); } details.spo2 = msg.spo2; return details;"
+        },
+        "additionalInfo": {
+          "description": "Despeja alarma cuando SpO2 >= 90%",
+          "layoutX": 580,
+          "layoutY": 150
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Filtro FC fuera 50-120 lpm",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "jsScript": "return typeof msg.fc !== 'undefined' && msg.fc > 0 && (msg.fc < 50 || msg.fc > 120);"
+        },
+        "additionalInfo": {
+          "description": "Verifica si FC es valida (>0) y esta fuera de 50-120 lpm",
+          "layoutX": 280,
+          "layoutY": 270
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Crear Alarma FC",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmType": "FC Fuera de Rango (50-120 lpm)",
+          "alarmDetailsBuildJs": "var details = {}; if (metadata.prevAlarmDetails) { details = JSON.parse(metadata.prevAlarmDetails); } return details;",
+          "alarmDetailsBuildTbel": "var details = {}; if (metadata.prevAlarmDetails != null) { details = JSON.parse(metadata.prevAlarmDetails); } details.fc = msg.fc; return details;",
+          "severity": "MAJOR",
+          "propagate": false,
+          "propagateToOwner": false,
+          "propagateToTenant": false,
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": true,
+          "dynamicSeverity": false
+        },
+        "additionalInfo": {
+          "description": "Crea alarma MAYOR por bradicardia o taquicardia",
+          "layoutX": 580,
+          "layoutY": 230
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Limpiar Alarma FC",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmType": "FC Fuera de Rango (50-120 lpm)",
+          "alarmDetailsBuildJs": "var details = {}; if (metadata.prevAlarmDetails) { details = JSON.parse(metadata.prevAlarmDetails); } return details;",
+          "alarmDetailsBuildTbel": "var details = {}; if (metadata.prevAlarmDetails != null) { details = JSON.parse(metadata.prevAlarmDetails); } details.fc = msg.fc; return details;"
+        },
+        "additionalInfo": {
+          "description": "Despeja alarma cuando FC vuelve a 50-120 lpm",
+          "layoutX": 580,
+          "layoutY": 310
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Filtro Temp > 38 C",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "jsScript": "return typeof msg.temp !== 'undefined' && msg.temp > 38.0;"
+        },
+        "additionalInfo": {
+          "description": "Verifica si Temperatura > 38.0 C",
+          "layoutX": 280,
+          "layoutY": 430
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Crear Alarma Fiebre",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmType": "Fiebre (T > 38 C)",
+          "alarmDetailsBuildJs": "var details = {}; if (metadata.prevAlarmDetails) { details = JSON.parse(metadata.prevAlarmDetails); } return details;",
+          "alarmDetailsBuildTbel": "var details = {}; if (metadata.prevAlarmDetails != null) { details = JSON.parse(metadata.prevAlarmDetails); } details.temp = msg.temp; return details;",
+          "severity": "MAJOR",
+          "propagate": false,
+          "propagateToOwner": false,
+          "propagateToTenant": false,
+          "useMessageAlarmData": false,
+          "overwriteAlarmDetails": true,
+          "dynamicSeverity": false
+        },
+        "additionalInfo": {
+          "description": "Crea alarma MAYOR por fiebre",
+          "layoutX": 580,
+          "layoutY": 390
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Limpiar Alarma Fiebre",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmType": "Fiebre (T > 38 C)",
+          "alarmDetailsBuildJs": "var details = {}; if (metadata.prevAlarmDetails) { details = JSON.parse(metadata.prevAlarmDetails); } return details;",
+          "alarmDetailsBuildTbel": "var details = {}; if (metadata.prevAlarmDetails != null) { details = JSON.parse(metadata.prevAlarmDetails); } details.temp = msg.temp; return details;"
+        },
+        "additionalInfo": {
+          "description": "Despeja alarma cuando Temperatura <= 38.0 C",
+          "layoutX": 580,
+          "layoutY": 470
+        }
+      }
+    ],
+    "connections": [
+      {
+        "fromIndex": 0,
+        "toIndex": 1,
+        "type": "True"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 2,
+        "type": "False"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 3,
+        "type": "False"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 3,
+        "type": "True"
+      },
+      {
+        "fromIndex": 3,
+        "toIndex": 4,
+        "type": "True"
+      },
+      {
+        "fromIndex": 3,
+        "toIndex": 5,
+        "type": "False"
+      },
+      {
+        "fromIndex": 3,
+        "toIndex": 6,
+        "type": "False"
+      },
+      {
+        "fromIndex": 3,
+        "toIndex": 6,
+        "type": "True"
+      },
+      {
+        "fromIndex": 6,
+        "toIndex": 7,
+        "type": "True"
+      },
+      {
+        "fromIndex": 6,
+        "toIndex": 8,
+        "type": "False"
+      }
+    ],
+    "ruleChainConnections": null
+  }
+}
