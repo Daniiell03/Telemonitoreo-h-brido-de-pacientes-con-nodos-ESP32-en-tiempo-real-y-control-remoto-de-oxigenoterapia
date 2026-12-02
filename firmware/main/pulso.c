@@ -4,6 +4,7 @@
 #define ALFA_DC      0.02f    // promedio lento: el "nivel del mar"
 #define ALFA_AC      0.30f    // suavizado de la "ola"
 #define N_INTERVALOS 4        // FC = promedio de los ultimos 4 latidos
+#define MIN_LATIDOS  3        // intervalos minimos antes de mostrar FC
 #define MARGEN_SALTO 0.30f    // se acepta +-30 % del promedio
 #define MAX_RECHAZOS 3        // 3 raros seguidos = cambio real de ritmo
 
@@ -110,7 +111,7 @@ bool pulso_hay_dedo(void)
 
 bool pulso_resultado(float *fc_out, float *spo2_out)
 {
-    if (!dedo || cuenta < 2 || spo2 == 0) return false;
+    if (!dedo || cuenta < MIN_LATIDOS || spo2 == 0) return false;
     *fc_out = fc;
     *spo2_out = spo2;
     return true;
