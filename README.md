@@ -207,11 +207,14 @@ Salir del monitor: `Ctrl + ]`.
 | 01/12/2026 | Nodo 1 con hardware real: pull-ups I2C externas (1.2 kΩ/2.2 kΩ), bus I2C creado en el núcleo 1, driver DHT22 propio con sección crítica de ~4 ms (0 periodos perdidos), filtro de saltos de FC y retardo de control de 3 s | `telemonitoreo.c`, `sensor_dht.c`, `pulso.c`, `tarea_b_control.c` |
 | 02/12/2026 | Retroalimentación de la válvula con switch verificada ("válvula trabada"); jitter de la tarea A medido en osciloscopio: 25.0007 Hz, 1.4 ms pico a pico, 0 periodos perdidos | Fotos del osciloscopio |
 
+
 ### Saúl Quesada — Rol B
 
 | Fecha | Avance | Commit / evidencia |
 |---|---|---|
-| | | |
+| 01/12/2026 | Implementación de Tarea C (`tarea_c_comunic.c`): Wi-Fi STA con respaldo, reconexión asíncrona por eventos (`eg_red`), sincronización SNTP, cliente MQTT QoS 1, comandos RPC (`setValvula`, `setUmbralSpO2`) y buffer circular estático `rb_offline` (300 muestras) | `firmware/main/tarea_c_comunic.c` |
+| 01/12/2026 | Configuración de ThingsBoard Cloud: aprovisionamiento de dispositivos, cadena de reglas de alarmas (RF-09) y dashboard con widgets RPC, feedback de final de carrera (`valvula_fb`) y métricas de Tarea E | [`thingsboard/`](thingsboard/README.md) |
+| 02/12/2026 | Montaje y validación experimental del Nodo 2 (paciente emulado) en Wemos D1 R32: barrido de generador (0.8–2.2 Hz), potenciómetros (SpO₂ y T), lazo de histéresis, detección de válvula trabada, latencia RPC (< 220 ms) y prueba de resiliencia ante cortes de red de 30 s | [`docs/documentacion_rol_b.md`](docs/documentacion_rol_b.md) |
 
 ---
 
